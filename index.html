@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Logan Chae — Data Scientist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #080c14;
+      --bg2:      #0e1420;
+      --bg3:      #141b2b;
+      --border:   rgba(255,255,255,0.07);
+      --accent:   #4f8ef7;
+      --accent2:  #7eb8ff;
+      --gold:     #c9a84c;
+      --text:     #e8edf5;
+      --muted:    #6b7a99;
+      --nav-h:    64px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: .4;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 48px;
+      background: rgba(8,12,20,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--text);
+      letter-spacing: .02em;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex; gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: .78rem;
+      font-weight: 400;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--accent2); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: calc(var(--nav-h) + 60px) 80px 80px;
+      position: relative;
+      gap: 60px;
+    }
+
+    /* background glow */
+    #hero::after {
+      content: '';
+      position: absolute;
+      top: 20%; left: -10%;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(79,142,247,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-text { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp .6s .1s forwards;
+    }
+
+    .hero-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: 1.05;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp .6s .2s forwards;
+    }
+
+    .hero-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 18px 0 28px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp .6s .3s forwards;
+    }
+
+    .hero-bio {
+      font-family: 'DM Mono', monospace;
+      font-size: .88rem;
+      line-height: 1.75;
+      color: #8a97b5;
+      max-width: 500px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp .6s .4s forwards;
+    }
+
+    .hero-cta {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .6s .5s forwards;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all .25s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: 1px solid var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent2); border-color: var(--accent2); transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* Profile image */
+    .hero-image {
+      display: flex; justify-content: center; align-items: center;
+      position: relative; z-index: 1;
+      opacity: 0;
+      animation: fadeIn .8s .4s forwards;
+    }
+
+    .profile-frame {
+      position: relative;
+      width: 340px; height: 380px;
+    }
+    .profile-frame::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), transparent 60%, var(--gold));
+      z-index: -1;
+    }
+    .profile-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      filter: grayscale(15%) contrast(1.05);
+    }
+
+    .profile-badge {
+      position: absolute;
+      bottom: -18px; right: -18px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: var(--accent2);
+      backdrop-filter: blur(8px);
+    }
+    .profile-badge strong {
+      display: block;
+      font-size: 1.5rem;
+      font-family: 'DM Serif Display', serif;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 100px 80px; position: relative; }
+    section + section { border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      color: var(--text);
+      margin-bottom: 56px;
+    }
+
+    /* ── SKILLS ── */
+    #skills { background: var(--bg2); }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      transition: border-color .25s, transform .25s;
+    }
+    .skill-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .skill-card-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .skill-card-items {
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── PROJECTS ── */
+    #projects { background: var(--bg); }
+
+    .projects-list { display: flex; flex-direction: column; gap: 24px; }
+
+    .project-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 36px 40px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: start;
+      transition: border-color .25s, transform .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transition: transform .3s;
+      transform-origin: bottom;
+    }
+    .project-card:hover { border-color: rgba(79,142,247,.3); transform: translateX(4px); }
+    .project-card:hover::before { transform: scaleY(1); }
+
+    .project-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .project-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .project-tech {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: var(--gold);
+      letter-spacing: .08em;
+      margin-bottom: 14px;
+    }
+    .project-desc {
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .project-highlights {
+      margin-top: 14px;
+      padding-left: 0;
+      list-style: none;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .project-highlights li {
+      font-family: 'DM Mono', monospace;
+      font-size: .78rem;
+      color: #7a8aaa;
+      padding-left: 16px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .project-highlights li::before {
+      content: '→';
+      position: absolute; left: 0;
+      color: var(--accent);
+      font-size: .7rem;
+    }
+
+    .project-year {
+      font-family: 'DM Serif Display', serif;
+      font-size: 3rem;
+      color: rgba(255,255,255,.04);
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    /* ── EDUCATION ── */
+    #education { background: var(--bg2); }
+
+    .edu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+    .edu-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 32px;
+      transition: border-color .25s;
+    }
+    .edu-card:hover { border-color: rgba(79,142,247,.4); }
+    .edu-degree {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .edu-school {
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--accent2);
+      margin-bottom: 4px;
+    }
+    .edu-period {
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: var(--muted);
+      letter-spacing: .1em;
+    }
+    .edu-gpa {
+      margin-top: 14px;
+      display: inline-block;
+      background: rgba(79,142,247,.1);
+      border: 1px solid rgba(79,142,247,.2);
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: var(--accent);
+    }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--bg); text-align: center; }
+    #contact .section-title { margin-bottom: 16px; }
+
+    .contact-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    .contact-links {
+      display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+    }
+
+    .contact-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      color: var(--muted);
+      transition: all .25s;
+    }
+    .contact-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .contact-link svg { width: 18px; height: 18px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 80px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'DM Mono', monospace;
+      font-size: .72rem;
+      color: var(--muted);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      #hero { grid-template-columns: 1fr; padding: calc(var(--nav-h) + 40px) 32px 60px; }
+      .hero-image { order: -1; }
+      .profile-frame { width: 200px; height: 220px; }
+      section { padding: 70px 32px; }
+      nav { padding: 0 24px; }
+      .nav-links { gap: 20px; }
+      footer { padding: 24px 32px; flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Logan<span>.</span>Chae</div>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">// Data Scientist &amp; Analyst</p>
+    <h1 class="hero-name">Logan<br>Chae</h1>
+    <p class="hero-title">MS Analytics · Georgia Tech · 2026</p>
+    <p class="hero-bio">
+      MS Analytics candidate at Georgia Tech (GPA 3.91) with hands-on experience in
+      forecasting, machine learning, and business analytics. Projects spanning financial
+      modeling, computer vision, and LLM workflow automation.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-outline">Get in Touch</a>
+    </div>
+  </div>
+
+  <div class="hero-image">
+    <div class="profile-frame">
+      <!-- Replace src with your actual image path after deploying to GitHub Pages -->
+      <img src="profile.jpg" alt="Logan Chae" onerror="this.style.background='linear-gradient(135deg,#141b2b,#1e2a42)';this.removeAttribute('src')">
+      <div class="profile-badge">
+        <strong>3.91</strong>
+        GPA / 4.0
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <p class="section-label">// 02. Toolkit</p>
+  <h2 class="section-title reveal">Skills &amp; Tools</h2>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-card-label">Languages</div>
+      <div class="skill-card-items">Python · SQL · R</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-card-label">ML / AI</div>
+      <div class="skill-card-items">Scikit-learn · YOLO · SARIMA · LangChain · RAG</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-card-label">Data Libraries</div>
+      <div class="skill-card-items">Pandas · NumPy · BeautifulSoup</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-card-label">Visualization</div>
+      <div class="skill-card-items">Tableau · D3.js</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-card-label">Analysis</div>
+      <div class="skill-card-items">Predictive Modeling · Statistical Analysis · Financial Indicators</div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-card-label">DevOps</div>
+      <div class="skill-card-items">Git · Docker</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <p class="section-label">// 03. Work</p>
+  <h2 class="section-title reveal">Selected Projects</h2>
+  <div class="projects-list">
+
+    <div class="project-card reveal">
+      <div>
+        <div class="project-meta">Georgia Tech Practicum · 2025 Fall</div>
+        <div class="project-title">Sales Pipeline Forecasting Framework</div>
+        <div class="project-tech">Python · SARIMA · Tableau</div>
+        <ul class="project-highlights">
+          <li>Processed 6.8M+ pipeline records to improve enterprise revenue visibility</li>
+          <li>SARIMA model achieving 1.7%–3.7% absolute error rate</li>
+          <li>Interactive Tableau dashboards for stakeholder risk monitoring</li>
+        </ul>
+      </div>
+      <div class="project-year">25</div>
+    </div>
+
+    <div class="project-card reveal">
+      <div>
+        <div class="project-meta">Personal Project · 2025 Summer</div>
+        <div class="project-title">Waterloo Housing Analytics</div>
+        <div class="project-tech">Python · Scikit-learn · Financial Modeling</div>
+        <ul class="project-highlights">
+          <li>Financial decision model for rent-vs-buy in the Kitchener-Waterloo market</li>
+          <li>ML scenarios incorporating mortgage rates, rent growth, and investment returns</li>
+          <li>Break-even timeline estimation under changing interest-rate conditions</li>
+        </ul>
+      </div>
+      <div class="project-year">25</div>
+    </div>
+
+    <div class="project-card reveal">
+      <div>
+        <div class="project-meta">Georgia Tech CSE 6242 · 2025 Spring</div>
+        <div class="project-title">Real-Time Vehicle Detection &amp; Tracking</div>
+        <div class="project-tech">Python · YOLOv11 · ByteTrack · D3.js</div>
+        <ul class="project-highlights">
+          <li>Real-time traffic analytics pipeline with multi-class vehicle detection</li>
+          <li>73.8% precision · 3.8× faster than Faster R-CNN baseline</li>
+          <li>D3.js dashboard for congestion visualization — no backend required</li>
+        </ul>
+      </div>
+      <div class="project-year">25</div>
+    </div>
+
+    <div class="project-card reveal">
+      <div>
+        <div class="project-meta">Georgia Tech CS 7646 · 2026 Spring</div>
+        <div class="project-title">Algorithmic Trading Strategy Evaluator</div>
+        <div class="project-tech">Python · Scikit-learn · Bollinger Bands · RSI · MACD · OBV</div>
+        <ul class="project-highlights">
+          <li>ML trading strategy outperforming static rule-based approaches</li>
+          <li>Feature engineering from BBP, RSI, MACD, and OBV signals</li>
+          <li>In-sample and out-of-sample backtesting validation</li>
+        </ul>
+      </div>
+      <div class="project-year">26</div>
+    </div>
+
+    <div class="project-card reveal">
+      <div>
+        <div class="project-meta">Personal Project · Present</div>
+        <div class="project-title">AI-Powered Executive Communication Agent</div>
+        <div class="project-tech">LangChain · RAG · LLM Workflow Automation</div>
+        <ul class="project-highlights">
+          <li>CEO persona AI agent automating high-stakes executive correspondence</li>
+          <li>RAG pipeline surfacing internal docs, market reports, and historical context</li>
+          <li>Improved response consistency, strategic tone, and workflow efficiency</li>
+        </ul>
+      </div>
+      <div class="project-year">26</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <p class="section-label">// 04. Background</p>
+  <h2 class="section-title reveal">Education</h2>
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="edu-degree">Master of Science in Analytics</div>
+      <div class="edu-school">Georgia Institute of Technology</div>
+      <div class="edu-period">SEP 2024 — MAY 2026</div>
+      <div class="edu-gpa">GPA 3.91 / 4.0</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-degree">Real Estate Salesperson Program</div>
+      <div class="edu-school">Humber College · Toronto, ON</div>
+      <div class="edu-period">SEP 2021 — MAY 2022</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="edu-degree">Power Engineering Technology</div>
+      <div class="edu-school">Medicine Hat College · Medicine Hat, AB</div>
+      <div class="edu-period">SEP 2016 — MAY 2019</div>
+      <div class="edu-gpa">President's Honour Roll</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label">// 05. Say Hello</p>
+  <h2 class="section-title reveal">Get In Touch</h2>
+  <p class="contact-sub reveal">Open to data science and analytics opportunities.</p>
+  <div class="contact-links reveal">
+    <a href="mailto:Logan.Chae.data@gmail.com" class="contact-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      Logan.Chae.data@gmail.com
+    </a>
+    <a href="https://github.com/logan-chae" target="_blank" class="contact-link">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      github.com/logan-chae
+    </a>
+    <a href="https://linkedin.com/in/logan-chae-sh" target="_blank" class="contact-link">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      linkedin.com/in/logan-chae-sh
+    </a>
+    <a href="tel:+15198978495" class="contact-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.18 6.18l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      (519) 897-8495
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Logan Chae</span>
+  <span>Built for GitHub Pages</span>
+</footer>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Active nav link highlight
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  const navObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.style.color = '');
+        const active = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+        if (active) active.style.color = 'var(--accent2)';
+      }
+    });
+  }, { threshold: 0.4 });
+
+  sections.forEach(s => navObserver.observe(s));
+</script>
+</body>
+</html>
